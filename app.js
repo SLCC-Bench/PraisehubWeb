@@ -80,10 +80,20 @@
   }
 
   // ---------- data sources ----------
-  function pickBestAsset(assets, patterns) {
+  function rewriteDownloadUrl(version, asset) {
+    if (!asset) return asset;
+    const base = String(CFG.downloadBaseUrl || "").replace(/\/+$/, "");
+    if (!base) return asset;
+    const tag = `v${String(version || "").replace(/^v/i, "")}`;
+    return { ...asset, url: `${base}/${tag}/${encodeURIComponent(asset.file)}` };
+  }
+
+  function pickBestAsset(assets, patterns, version) {
     for (const re of patterns) {
       const hit = assets.find((a) => re.test(a.name));
-      if (hit) return { file: hit.name, url: hit.browser_download_url, size: hit.size };
+      if (hit) {
+        return rewriteDownloadUrl(version, { file: hit.name, url: hit.browser_download_url, size: hit.size });
+      }
     }
     return null;
   }
@@ -102,14 +112,15 @@
     const releases = data
       .filter((r) => !r.draft)
       .map((r) => {
+        const version = (r.tag_name || r.name || "").replace(/^v/i, "");
         const assets = r.assets || [];
         const downloads = {};
-        const win = pickBestAsset(assets, winPatterns);
-        const mac = pickBestAsset(assets, macPatterns);
+        const win = pickBestAsset(assets, winPatterns, version);
+        const mac = pickBestAsset(assets, macPatterns, version);
         if (win) downloads.windows = win;
         if (mac) downloads.mac = mac;
         return {
-          version: (r.tag_name || r.name || "").replace(/^v/i, ""),
+          version,
           name: r.name,
           date: r.published_at || r.created_at,
           prerelease: !!r.prerelease,
@@ -128,7 +139,13 @@
     const res = await fetch(`${manifest}${sep}t=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) throw new Error(`Manifest responded ${res.status}`);
     const data = await res.json();
-    const releases = (data.releases || []).map((r) => ({ ...r, version: String(r.version || "").replace(/^v/i, "") }));
+    const releases = (data.releases || []).map((r) => {
+      const version = String(r.version || "").replace(/^v/i, "");
+      const downloads = {};
+      if (r.downloads?.windows) downloads.windows = rewriteDownloadUrl(version, r.downloads.windows);
+      if (r.downloads?.mac) downloads.mac = rewriteDownloadUrl(version, r.downloads.mac);
+      return { ...r, version, downloads };
+    });
     releases.sort((a, b) => new Date(b.date) - new Date(a.date));
     return { releases, source: "releases.json" };
   }

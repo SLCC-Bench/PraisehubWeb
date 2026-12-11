@@ -15,6 +15,10 @@ window.PRAISEHUB_CONFIG = {
   manifest: "releases.json",
   includePrereleases: true,
 
+  // Optional fast CDN mirror base URL (e.g. Cloudflare R2: "https://pub-xxxx.r2.dev").
+  // When set, download links use "<downloadBaseUrl>/v<version>/<filename>" instead of GitHub Releases.
+  downloadBaseUrl: "",
+
   // Filename patterns used to classify GitHub release assets by platform.
   platformPatterns: {
     windows: /(\.exe|\.msi|\.msix|\.appx)$|win(dows)?[-_.]?(x64|x86|arm64)?.*\.zip$/i,
