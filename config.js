@@ -7,7 +7,7 @@
  *   "manifest" - only use the local manifest file (releases.json).
  */
 window.PRAISEHUB_CONFIG = {
-  appName: "PraiseHub",
+  appName: "Praisehub",
   githubRepo: "SLCC-Bench/PraisehubWeb",
   // Reads public releases from SLCC-Bench/PraisehubWeb automatically;
   // falls back to releases.json if no public releases exist yet.

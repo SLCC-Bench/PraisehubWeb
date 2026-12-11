@@ -55,9 +55,13 @@
     const out = [];
     let inList = false;
     for (const raw of md.replace(/\r\n/g, "\n").split("\n")) {
-      const line = raw.trimEnd();
-      const li = line.match(/^\s*[-*+]\s+(.*)$/);
-      const h = line.match(/^(#{1,4})\s+(.*)$/);
+      const cleaned = raw
+        .trimEnd()
+        .replace(/\s*\(\[[0-9a-f]{7,40}\]\([^)]+\)\)/gi, "")
+        .replace(/\s*\(#\d+\)\s*$/g, "");
+      if (/^##\s+\[?\d+\.\d+/.test(cleaned.trim())) continue;
+      const li = cleaned.match(/^\s*[-*+]\s+(.*)$/);
+      const h = cleaned.match(/^(#{1,4})\s+(.*)$/);
       if (li) {
         if (!inList) { out.push("<ul>"); inList = true; }
         out.push(`<li>${inline(li[1])}</li>`);
@@ -65,7 +69,7 @@
       }
       if (inList) { out.push("</ul>"); inList = false; }
       if (h) out.push(`<h${h[1].length + 1}>${inline(h[2])}</h${h[1].length + 1}>`);
-      else if (line.trim()) out.push(`<p>${inline(line)}</p>`);
+      else if (cleaned.trim()) out.push(`<p>${inline(cleaned)}</p>`);
     }
     if (inList) out.push("</ul>");
     return out.join("");
@@ -202,7 +206,6 @@
               </div>
               <div class="release-actions">
                 ${buttons}
-                ${r.url ? `<a class="btn btn-sm btn-ghost" href="${escapeHtml(r.url)}" target="_blank" rel="noopener">Details</a>` : ""}
               </div>
             </div>
             <details class="notes" ${i === 0 ? "open" : ""}>
