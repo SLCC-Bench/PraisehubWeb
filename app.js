@@ -241,6 +241,13 @@
       .join("");
   }
 
+  function hasCompleteInstallers(release) {
+    return ["windows", "mac"].every((platform) => {
+      const asset = release.downloads && release.downloads[platform];
+      return !!(asset && asset.url);
+    });
+  }
+
   // ---------- theme ----------
   function setupThemeToggle() {
     const btn = $("#theme-toggle");
@@ -342,9 +349,12 @@
 
     try {
       const { releases, source } = await loadReleases();
-      const stable = releases.filter((r) => !r.prerelease);
-      const latest = stable[0] || releases[0];
-      const hasPre = releases.some((r) => r.prerelease);
+      // A release can appear in GitHub before its platform installers finish uploading.
+      // Keep incomplete builds out of the page until both installers are available.
+      const readyReleases = releases.filter(hasCompleteInstallers);
+      const stable = readyReleases.filter((r) => !r.prerelease);
+      const latest = stable[0] || readyReleases[0];
+      const hasPre = readyReleases.some((r) => r.prerelease);
 
       renderHero(latest, os);
 
@@ -352,7 +362,7 @@
       const checkbox = $("#show-prereleases");
       checkbox.checked = !!CFG.includePrereleases;
       toggle.hidden = !hasPre;
-      const draw = () => renderList(releases, latest && latest.version, checkbox.checked);
+      const draw = () => renderList(readyReleases, latest && latest.version, checkbox.checked);
       checkbox.addEventListener("change", draw);
       draw();
 
