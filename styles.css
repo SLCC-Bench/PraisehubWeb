@@ -159,6 +159,10 @@ a:hover { color: var(--link-hover); }
 .hero {
   position: relative;
   overflow: hidden;
+  min-height: calc(100vh - 64px);
+  min-height: calc(100svh - 64px);
+  display: grid;
+  align-items: center;
   padding: 104px 0 84px;
   background: var(--bg);
 }
@@ -254,8 +258,70 @@ h1 { font-size: clamp(2.25rem, 5.2vw, 3.6rem); line-height: 1.1; margin: 22px 0 
 
 .hint { color: var(--muted); font-size: 0.9rem; margin-top: 26px; }
 
+/* Installation instructions dialog */
+.install-summary {
+  width: min(720px, 100%); min-height: 92px; margin: 30px auto 0; padding: 18px 22px;
+  display: flex; align-items: center; gap: 16px; cursor: pointer; text-align: left; font: inherit;
+  background: var(--card); border: 1px solid var(--pill-border); border-radius: var(--radius);
+  box-shadow: var(--card-shadow); transition: border-color .15s ease, transform .15s ease;
+}
+.install-summary:hover { border-color: var(--accent); transform: translateY(-1px); }
+.install-summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.install-summary-icon {
+  flex: 0 0 46px; height: 46px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--pill-bg); border: 1px solid var(--pill-border); color: var(--accent);
+  font-size: 1.35rem; font-weight: 700;
+}
+.install-summary-copy { display: flex; flex: 1; flex-direction: column; line-height: 1.45; }
+.install-summary-copy .eyebrow { margin: 0 0 2px; }
+.install-summary-copy strong { color: var(--heading); font-size: 1.06rem; }
+.install-summary-copy .muted { font-size: .88rem; }
+.install-summary-action { color: var(--link); font-size: .9rem; font-weight: 600; white-space: nowrap; }
+.install-summary-action > span { display: inline-block; margin-left: 5px; }
+.install-dialog {
+  width: min(900px, 92vw); max-width: none; height: min(85vh, 900px); height: min(85dvh, 900px);
+  max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow: hidden;
+  padding: 0; color: var(--text); background: var(--bg); border: 1px solid var(--border-strong);
+  border-radius: 20px; box-shadow: 0 28px 80px rgba(0, 0, 0, .42);
+}
+.install-dialog[open] { animation: dialog-in .18s ease-out; }
+.install-dialog::backdrop { background: rgba(10, 12, 15, .72); backdrop-filter: blur(4px); }
+.install-dialog-shell { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.install-dialog-head { flex: 0 0 auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 28px 28px 18px; }
+.install-dialog-head .eyebrow { margin-bottom: 4px; }
+.install-dialog-head h2 { margin: 0 0 5px; color: var(--heading); font-size: clamp(1.5rem, 3vw, 2rem); }
+.install-dialog-head p { margin: 0; }
+.install-dialog-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 28px 28px; scrollbar-gutter: stable; }
+.install-dialog-close {
+  flex: 0 0 40px; width: 40px; height: 40px; display: grid; place-items: center;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--heading);
+  font: inherit; font-size: 1.6rem; line-height: 1; cursor: pointer;
+}
+.install-dialog-close:hover { border-color: var(--border-strong); background: var(--bg-2); }
+.install-dialog-close:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(8px) scale(.99); } to { opacity: 1; transform: none; } }
+.install-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.install-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 26px; box-shadow: var(--card-shadow);
+}
+.install-platform {
+  display: inline-block; margin-bottom: 10px; color: var(--accent);
+  font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em;
+}
+.install-card h3 { margin: 0 0 14px; color: var(--heading); font-size: 1.2rem; }
+.install-card ol { margin: 0; padding-left: 22px; color: var(--muted); }
+.install-card li { padding-left: 4px; }
+.install-card li + li { margin-top: 10px; }
+.install-card strong { color: var(--text); }
+.install-card code { background: var(--code-bg); color: var(--code-fg); padding: 1px 6px; border-radius: 6px; font-size: .9em; }
+
 /* Showcase */
 .showcase {
+  min-height: calc(100vh - 64px);
+  min-height: calc(100svh - 64px);
+  display: flex;
+  align-items: center;
   padding: 84px 0;
   background: var(--bg);
   border-top: 1px solid var(--border);
@@ -333,7 +399,16 @@ h1 { font-size: clamp(2.25rem, 5.2vw, 3.6rem); line-height: 1.1; margin: 22px 0 
 }
 
 /* Features */
-.features { padding: 84px 0; background: var(--bg-2); border-top: 1px solid var(--border); }
+.features {
+  min-height: calc(100vh - 64px);
+  min-height: calc(100svh - 64px);
+  display: flex;
+  align-items: center;
+  padding: 64px 0;
+  background: var(--bg-2);
+  border-top: 1px solid var(--border);
+}
+.features > .container { width: min(1200px, 92vw); }
 .features-head { text-align: center; max-width: 620px; margin: 0 auto 48px; }
 .features-head h2 { margin: 0 0 10px; font-size: clamp(1.65rem, 3.2vw, 2.15rem); color: var(--heading); }
 .features-head p { margin: 0; font-size: 1rem; }
@@ -365,7 +440,16 @@ h1 { font-size: clamp(2.25rem, 5.2vw, 3.6rem); line-height: 1.1; margin: 22px 0 
 .feature-card p { margin: 0; font-size: 0.9rem; color: var(--muted); line-height: 1.55; }
 
 /* Versions */
-.versions { padding: 76px 0 96px; background: var(--bg); border-top: 1px solid var(--border); }
+.versions {
+  min-height: calc(100vh - 64px);
+  min-height: calc(100svh - 64px);
+  display: flex;
+  align-items: center;
+  padding: 64px 0;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+.versions > .container { width: min(1060px, 92vw); }
 .section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
 .section-head h2 { margin: 0; font-size: 1.75rem; color: var(--heading); }
 .toggle { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); cursor: pointer; font-size: 0.9rem; }
@@ -426,6 +510,7 @@ details.notes summary:hover { color: var(--heading); }
 
 @media (max-width: 860px) {
   .showcase-row { grid-template-columns: 1fr; gap: 28px; }
+  .install-grid { grid-template-columns: 1fr; }
   .showcase-row.reverse .showcase-media,
   .showcase-row.reverse .showcase-copy { order: initial; }
   .showcase-row + .showcase-row { margin-top: 56px; }
@@ -433,8 +518,16 @@ details.notes summary:hover { color: var(--heading); }
 
 @media (max-width: 600px) {
   .hero { padding: 72px 0 56px; }
-  .nav-links { gap: 14px; }
-  .nav-links a { font-size: 0.86rem; }
+  .nav-inner { height: auto; min-height: 64px; gap: 8px; }
+  .brand-name { display: none; }
+  .nav-links { gap: 8px; }
+  .nav-links a { font-size: 0.72rem; }
+  .install-summary { padding: 16px; gap: 12px; }
+  .install-summary-icon { flex-basis: 40px; height: 40px; }
+  .install-summary-action { font-size: .82rem; }
+  .install-dialog { width: calc(100vw - 24px); height: calc(100dvh - 24px); max-height: calc(100dvh - 24px); border-radius: 16px; }
+  .install-dialog-head { gap: 12px; padding: 20px 18px 14px; }
+  .install-dialog-body { padding: 0 18px 18px; }
   .release-actions { width: 100%; }
   .release-actions .btn { flex: 1; }
 }

@@ -55,8 +55,56 @@
         </div>
 
         <p class="hint reveal" style="--delay: 240ms" id="os-hint"></p>
+        <button type="button" class="install-summary" id="open-install-guide" aria-haspopup="dialog" aria-controls="install-dialog">
+          <span class="install-summary-icon" aria-hidden="true">?</span>
+          <span class="install-summary-copy">
+            <span class="eyebrow">Quick setup</span>
+            <strong>Need help installing Praisehub?</strong>
+            <span class="muted">View step-by-step instructions for Windows and Mac.</span>
+          </span>
+          <span class="install-summary-action">View instructions <span aria-hidden="true">→</span></span>
+        </button>
       </div>
     </section>
+
+    <dialog class="install-dialog" id="install-dialog" aria-labelledby="install-dialog-title">
+      <div class="install-dialog-shell">
+        <div class="install-dialog-head">
+          <div>
+            <span class="eyebrow">Quick setup</span>
+            <h2 id="install-dialog-title">Install Praisehub</h2>
+            <p class="muted">Choose your computer to see the installation steps.</p>
+          </div>
+          <button type="button" class="install-dialog-close" id="close-install-guide" aria-label="Close installation instructions">×</button>
+        </div>
+        <div class="install-dialog-body">
+          <div class="install-grid">
+            <article class="install-card">
+              <span class="install-platform">Windows</span>
+              <h3>Set up on Windows</h3>
+              <ol>
+                <li>Choose <strong>Download for Windows</strong> and save the <code>.exe</code> installer.</li>
+                <li>Open the downloaded installer. If Windows asks for permission, confirm to continue.</li>
+                <li>Follow the setup prompts, then launch Praisehub from the Start menu.</li>
+              </ol>
+            </article>
+            <article class="install-card">
+              <span class="install-platform">macOS</span>
+              <h3>Set up on Mac</h3>
+              <ol>
+                <li>Choose <strong>Download for macOS</strong>. When the download finishes, open Finder and go to <strong>Downloads</strong>, then double-click the Praisehub <code>.pkg</code> file.</li>
+                <li>If a prompt offers <strong>Move to Trash</strong> or <strong>Done</strong>, choose <strong>Done</strong> so the installer stays in Downloads for the next step.</li>
+                <li>If macOS blocks the package, open <strong>System Settings → Privacy &amp; Security</strong>. Scroll to the Security section, find the message about the blocked Praisehub installer, and click <strong>Open Anyway</strong>. Confirm when prompted.</li>
+                <li>Return to <strong>Downloads</strong> and double-click the Praisehub <code>.pkg</code> file again.</li>
+                <li>In the installer, click <strong>Continue</strong>, review the information, choose the installation destination if asked, then click <strong>Install</strong>. Enter your Mac password or use Touch ID if prompted.</li>
+                <li>Wait for the installer to finish and click <strong>Close</strong>. If macOS asks whether to keep the installer or move it to Trash, choose <strong>Keep</strong>.</li>
+                <li>Open <strong>Finder → Applications</strong> and double-click <strong>Praisehub</strong>. If macOS asks you to confirm, click <strong>Open</strong>.</li>
+              </ol>
+            </article>
+          </div>
+        </div>
+      </div>
+    </dialog>
 
     <section class="showcase" id="showcase">
       <div class="container">
@@ -203,5 +251,18 @@
 
   <script src="config.js"></script>
   <script src="app.js"></script>
+  <script>
+    (function () {
+      var dialog = document.getElementById("install-dialog");
+      var openButton = document.getElementById("open-install-guide");
+      var closeButton = document.getElementById("close-install-guide");
+      if (!dialog || !openButton || !closeButton) return;
+      openButton.addEventListener("click", function () { dialog.showModal(); });
+      closeButton.addEventListener("click", function () { dialog.close(); });
+      dialog.addEventListener("click", function (event) {
+        if (event.target === dialog) dialog.close();
+      });
+    })();
+  </script>
 </body>
 </html>
