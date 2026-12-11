@@ -1,0 +1,248 @@
+(function () {
+  "use strict";
+
+  const CFG = window.PRAISEHUB_CONFIG || {};
+  const $ = (sel) => document.querySelector(sel);
+
+  const ICONS = {
+    windows:
+      '<svg class="os-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.5v7H3zM11.5 4.35 21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.35z"/></svg>',
+    mac:
+      '<svg class="os-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.47.83-.72 0-1.82-.81-3-.79-1.54.02-2.96.9-3.76 2.28-1.6 2.78-.41 6.89 1.15 9.15.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.76-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.4-.92-2.42-3.66zM14.1 5.86c.63-.77 1.06-1.83.94-2.89-.91.04-2.01.61-2.66 1.37-.58.67-1.1 1.76-.96 2.8 1.01.08 2.05-.52 2.68-1.28z"/></svg>',
+    download:
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>',
+  };
+
+  const PLATFORM_LABEL = { windows: "Windows", mac: "macOS" };
+
+  // ---------- helpers ----------
+  function escapeHtml(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function formatSize(bytes) {
+    if (!bytes) return "";
+    const units = ["B", "KB", "MB", "GB"];
+    let i = 0, n = bytes;
+    while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+    return `${n.toFixed(n >= 100 || i === 0 ? 0 : 1)} ${units[i]}`;
+  }
+
+  function formatDate(d) {
+    if (!d) return "";
+    const date = new Date(d);
+    if (isNaN(date)) return d;
+    return date.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+  }
+
+  function detectOS() {
+    const ua = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || "";
+    if (/win/i.test(ua)) return "windows";
+    if (/mac|iphone|ipad/i.test(ua)) return "mac";
+    return null;
+  }
+
+  // Tiny, safe markdown renderer (headings, lists, bold, italics, code, links).
+  function renderMarkdown(md) {
+    if (!md) return '<p class="muted">No release notes.</p>';
+    const inline = (t) =>
+      escapeHtml(t)
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>")
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+
+    const out = [];
+    let inList = false;
+    for (const raw of md.replace(/\r\n/g, "\n").split("\n")) {
+      const line = raw.trimEnd();
+      const li = line.match(/^\s*[-*+]\s+(.*)$/);
+      const h = line.match(/^(#{1,4})\s+(.*)$/);
+      if (li) {
+        if (!inList) { out.push("<ul>"); inList = true; }
+        out.push(`<li>${inline(li[1])}</li>`);
+        continue;
+      }
+      if (inList) { out.push("</ul>"); inList = false; }
+      if (h) out.push(`<h${h[1].length + 1}>${inline(h[2])}</h${h[1].length + 1}>`);
+      else if (line.trim()) out.push(`<p>${inline(line)}</p>`);
+    }
+    if (inList) out.push("</ul>");
+    return out.join("");
+  }
+
+  // ---------- data sources ----------
+  function pickBestAsset(assets, patterns) {
+    for (const re of patterns) {
+      const hit = assets.find((a) => re.test(a.name));
+      if (hit) return { file: hit.name, url: hit.browser_download_url, size: hit.size };
+    }
+    return null;
+  }
+
+  async function loadFromGitHub() {
+    if (!CFG.githubRepo) throw new Error("No githubRepo configured");
+    const res = await fetch(`https://api.github.com/repos/${CFG.githubRepo}/releases?per_page=100`, {
+      headers: { Accept: "application/vnd.github+json" },
+    });
+    if (!res.ok) throw new Error(`GitHub API responded ${res.status}`);
+    const data = await res.json();
+    const p = CFG.platformPatterns || {};
+    const winPatterns = [/\.exe$/i, /\.msi$/i, p.windows].filter(Boolean);
+    const macPatterns = [/\.pkg$/i, /\.dmg$/i, p.mac].filter(Boolean);
+    const releases = data
+      .filter((r) => !r.draft)
+      .map((r) => {
+        const assets = r.assets || [];
+        const downloads = {};
+        const win = pickBestAsset(assets, winPatterns);
+        const mac = pickBestAsset(assets, macPatterns);
+        if (win) downloads.windows = win;
+        if (mac) downloads.mac = mac;
+        return {
+          version: (r.tag_name || r.name || "").replace(/^v/i, ""),
+          name: r.name,
+          date: r.published_at || r.created_at,
+          prerelease: !!r.prerelease,
+          notes: r.body || "",
+          url: r.html_url,
+          downloads,
+        };
+      });
+    if (!releases.length) throw new Error("No releases found on GitHub");
+    return { releases, source: `GitHub · ${CFG.githubRepo}` };
+  }
+
+  async function loadFromManifest() {
+    const res = await fetch(CFG.manifest || "releases.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error(`Manifest responded ${res.status}`);
+    const data = await res.json();
+    const releases = (data.releases || []).map((r) => ({ ...r, version: String(r.version || "").replace(/^v/i, "") }));
+    releases.sort((a, b) => new Date(b.date) - new Date(a.date));
+    return { releases, source: "releases.json" };
+  }
+
+  async function loadReleases() {
+    const mode = CFG.source || "auto";
+    if (mode === "github") return loadFromGitHub();
+    if (mode === "manifest") return loadFromManifest();
+    try {
+      return await loadFromGitHub();
+    } catch (e) {
+      console.info("[PraiseHub] GitHub source unavailable, using manifest:", e.message);
+      return loadFromManifest();
+    }
+  }
+
+  // ---------- rendering ----------
+  function renderHero(latest, os) {
+    const badge = $("#latest-badge");
+    const cards = $("#download-cards");
+
+    if (!latest) {
+      badge.textContent = "No releases yet";
+      cards.innerHTML = "";
+      return;
+    }
+
+    badge.textContent = `Latest version · v${latest.version}${latest.date ? " · " + formatDate(latest.date) : ""}`;
+
+    const order = os === "mac" ? ["mac", "windows"] : ["windows", "mac"];
+    cards.innerHTML = order
+      .map((platform) => {
+        const dl = latest.downloads && latest.downloads[platform];
+        const recommended = platform === os;
+        const meta = dl ? [dl.file, formatSize(dl.size)].filter(Boolean).join(" · ") : "Not available for this version";
+        return `
+          <div class="dl-card ${recommended ? "recommended" : ""}">
+            ${recommended ? '<span class="rec-tag">Recommended for you</span>' : ""}
+            ${ICONS[platform]}
+            <h3>${PLATFORM_LABEL[platform]}</h3>
+            <p class="meta">${escapeHtml(meta)}</p>
+            ${
+              dl
+                ? `<a class="btn" href="${escapeHtml(dl.url)}" download>${ICONS.download} Download for ${PLATFORM_LABEL[platform]}</a>`
+                : `<span class="btn" aria-disabled="true">Unavailable</span>`
+            }
+          </div>`;
+      })
+      .join("");
+
+    $("#os-hint").innerHTML = os
+      ? `We detected you're on <strong>${PLATFORM_LABEL[os]}</strong>. Looking for older versions? <a href="#versions">See all versions</a>.`
+      : `Looking for older versions? <a href="#versions">See all versions</a>.`;
+  }
+
+  function renderList(releases, latestVersion, showPre) {
+    const list = $("#release-list");
+    const visible = releases.filter((r) => showPre || !r.prerelease);
+    if (!visible.length) {
+      list.innerHTML = '<p class="muted">No releases to show.</p>';
+      return;
+    }
+    list.innerHTML = visible
+      .map((r, i) => {
+        const buttons = ["windows", "mac"]
+          .map((p) => {
+            const dl = r.downloads && r.downloads[p];
+            const title = dl ? `${dl.file}${dl.size ? " (" + formatSize(dl.size) + ")" : ""}` : "Not available";
+            return dl
+              ? `<a class="btn btn-sm" href="${escapeHtml(dl.url)}" title="${escapeHtml(title)}" download>${ICONS.download} ${PLATFORM_LABEL[p]}</a>`
+              : `<span class="btn btn-sm" aria-disabled="true" title="Not available">${PLATFORM_LABEL[p]}</span>`;
+          })
+          .join("");
+        return `
+          <article class="release">
+            <div class="release-head">
+              <div class="release-title">
+                <h3>v${escapeHtml(r.version)}</h3>
+                ${r.version === latestVersion ? '<span class="pill latest">Latest</span>' : ""}
+                ${r.prerelease ? '<span class="pill pre">Pre-release</span>' : ""}
+                <span class="release-date">${escapeHtml(formatDate(r.date))}</span>
+              </div>
+              <div class="release-actions">
+                ${buttons}
+                ${r.url ? `<a class="btn btn-sm btn-ghost" href="${escapeHtml(r.url)}" target="_blank" rel="noopener">Details</a>` : ""}
+              </div>
+            </div>
+            <details class="notes" ${i === 0 ? "open" : ""}>
+              <summary>Release notes</summary>
+              <div class="notes-body">${renderMarkdown(r.notes)}</div>
+            </details>
+          </article>`;
+      })
+      .join("");
+  }
+
+  // ---------- init ----------
+  async function init() {
+    $("#year").textContent = new Date().getFullYear();
+    const os = detectOS();
+
+    try {
+      const { releases, source } = await loadReleases();
+      const stable = releases.filter((r) => !r.prerelease);
+      const latest = stable[0] || releases[0];
+      const hasPre = releases.some((r) => r.prerelease);
+
+      renderHero(latest, os);
+
+      const toggle = $("#prerelease-toggle");
+      const checkbox = $("#show-prereleases");
+      checkbox.checked = !!CFG.includePrereleases;
+      toggle.hidden = !hasPre;
+      const draw = () => renderList(releases, latest && latest.version, checkbox.checked);
+      checkbox.addEventListener("change", draw);
+      draw();
+
+      $("#source-note").textContent = `Releases from ${source}`;
+    } catch (err) {
+      console.error(err);
+      $("#latest-badge").textContent = "Unable to load releases";
+      $("#download-cards").innerHTML = "";
+      $("#release-list").innerHTML = `<div class="error-box">Couldn't load release information. ${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();

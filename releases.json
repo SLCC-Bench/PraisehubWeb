@@ -1,0 +1,25 @@
+{
+    "generated":  "2026-12-11T04:30:26.8071745Z",
+    "repo":  "SLCC-Bench/PraisehubWeb",
+    "releases":  [
+                     {
+                         "version":  "1.51.1",
+                         "date":  "2026-12-11T02:57:06Z",
+                         "prerelease":  false,
+                         "notes":  "## [1.51.1](https://github.com/SLCC-Bench/Praisehub/compare/v1.51.0...v1.51.1) (2026-12-11)\n\n\n### Bug Fixes\n\n* **updater:** publish installers to public PraisehubWeb repo and drop bundled token ([fcc671b](https://github.com/SLCC-Bench/Praisehub/commit/fcc671b6a62cde62e7e43548a471f4a4d01ceae6))\n* **updater:** publish installers to public PraisehubWeb repo and drop bundled token ([a6e5d7c](https://github.com/SLCC-Bench/Praisehub/commit/a6e5d7c932bc6c11ce7afd58818aede3be864aef))",
+                         "url":  "https://github.com/SLCC-Bench/PraisehubWeb/releases/tag/v1.51.1",
+                         "downloads":  {
+                                           "windows":  {
+                                                           "file":  "Praisehub-Setup-1.51.1.exe",
+                                                           "url":  "https://github.com/SLCC-Bench/PraisehubWeb/releases/download/v1.51.1/Praisehub-Setup-1.51.1.exe",
+                                                           "size":  273222064
+                                                       },
+                                           "mac":  {
+                                                       "file":  "Praisehub-1.51.1-arm64.pkg",
+                                                       "url":  "https://github.com/SLCC-Bench/PraisehubWeb/releases/download/v1.51.1/Praisehub-1.51.1-arm64.pkg",
+                                                       "size":  269908619
+                                                   }
+                                       }
+                     }
+                 ]
+}
