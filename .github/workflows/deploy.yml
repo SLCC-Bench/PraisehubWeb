@@ -34,7 +34,12 @@ jobs:
             -e "s|config\.js|config.js?v=${VER}|g" \
             -e "s|app\.js|app.js?v=${VER}|g" \
             -e "s|assets/praisehub-logo\.png|assets/praisehub-logo.png?v=${VER}|g" \
+            -e "s|assets/praisehub-desktop-showcase\.jpg|assets/praisehub-desktop-showcase.jpg?v=${VER}|g" \
+            -e "s|assets/praisehub-obs-showcase\.jpg|assets/praisehub-obs-showcase.jpg?v=${VER}|g" \
             _site/index.html
+          sed -i \
+            -e "s|assets/hero-worship-bg\.jpg|assets/hero-worship-bg.jpg?v=${VER}|g" \
+            _site/styles.css
           echo "Stamped cache-busting version v=${VER}"
 
       - name: Setup Pages

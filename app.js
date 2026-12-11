@@ -165,7 +165,7 @@
         const recommended = platform === os;
         const meta = dl ? [dl.file, formatSize(dl.size)].filter(Boolean).join(" · ") : "Not available for this version";
         return `
-          <div class="dl-card ${recommended ? "recommended" : ""}">
+          <div class="dl-card spotlight ${recommended ? "recommended" : ""}">
             ${recommended ? '<span class="rec-tag">Recommended for you</span>' : ""}
             ${ICONS[platform]}
             <h3>${PLATFORM_LABEL[platform]}</h3>
@@ -244,9 +244,82 @@
     sync();
   }
 
+  // ---------- motion & modern interactions ----------
+  function setupModernEffects() {
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Scroll reveal via IntersectionObserver
+    const reveals = document.querySelectorAll(".reveal");
+    if (reduced || !("IntersectionObserver" in window)) {
+      reveals.forEach((el) => el.classList.add("in-view"));
+    } else {
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              e.target.classList.add("in-view");
+              io.unobserve(e.target);
+            }
+          }
+        },
+        { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
+      );
+      reveals.forEach((el) => io.observe(el));
+    }
+
+    // Cursor-tracking spotlight on .spotlight cards (delegated for dynamic cards)
+    document.addEventListener("pointermove", (e) => {
+      const card = e.target && e.target.closest && e.target.closest(".spotlight");
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      card.style.setProperty("--my", `${e.clientY - r.top}px`);
+    }, { passive: true });
+
+    // Scroll progress bar + subtle parallax
+    const progress = $("#scroll-progress");
+    const heroParallax = document.querySelectorAll("[data-parallax]");
+    const imgParallax = document.querySelectorAll("[data-parallax-img]");
+    let ticking = false;
+
+    const updateScroll = () => {
+      ticking = false;
+      const scrollY = window.scrollY || 0;
+      if (progress) {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        progress.style.width = max > 0 ? `${Math.min(100, (scrollY / max) * 100)}%` : "0%";
+      }
+      if (reduced) return;
+
+      for (const el of heroParallax) {
+        const speed = parseFloat(el.getAttribute("data-parallax")) || 0.25;
+        el.style.transform = `translate3d(0, ${Math.round(scrollY * speed)}px, 0)`;
+      }
+      const vh = window.innerHeight || 800;
+      for (const img of imgParallax) {
+        const range = parseFloat(img.getAttribute("data-parallax-img")) || 20;
+        const rect = img.parentElement.getBoundingClientRect();
+        if (rect.bottom < -50 || rect.top > vh + 50) continue;
+        const ratio = (rect.top + rect.height / 2 - vh / 2) / vh;
+        img.style.transform = `translate3d(0, ${(ratio * range).toFixed(1)}px, 0)`;
+      }
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateScroll);
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    updateScroll();
+  }
+
   // ---------- init ----------
   async function init() {
     setupThemeToggle();
+    setupModernEffects();
     $("#year").textContent = new Date().getFullYear();
     const os = detectOS();
 

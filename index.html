@@ -7,7 +7,7 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>Praisehub — Download</title>
-  <meta name="description" content="Download Praisehub for Windows and macOS. Browse all versions and release notes." />
+  <meta name="description" content="Download Praisehub for Windows and macOS. Worship presentation, scriptures, OBS lower thirds, and phone camera control." />
   <link rel="icon" type="image/png" href="assets/praisehub-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -24,6 +24,7 @@
 </head>
 <body>
   <header class="nav">
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
     <div class="container nav-inner">
       <a class="brand" href="#">
         <img class="brand-logo" src="assets/praisehub-logo.png" alt="Praisehub logo" />
@@ -31,6 +32,7 @@
       </a>
       <nav class="nav-links">
         <a href="#download">Download</a>
+        <a href="#showcase">Overview</a>
         <a href="#features">Features</a>
         <a href="#versions">Versions</a>
         <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch theme" title="Switch theme"></button>
@@ -40,29 +42,68 @@
 
   <main>
     <section class="hero" id="download">
+      <div class="hero-bg" data-parallax="0.28" aria-hidden="true"></div>
+      <div class="hero-scrim" aria-hidden="true"></div>
       <div class="container hero-inner">
-        <span class="badge" id="latest-badge">Loading latest version…</span>
-        <h1>Lead worship with <span class="brand-accent">Praisehub</span></h1>
-        <p class="lead">Download the latest version for your computer. Available for Windows and macOS.</p>
+        <span class="badge reveal" id="latest-badge">Loading latest version…</span>
+        <h1 class="reveal" style="--delay: 60ms">Lead worship with <span class="brand-accent">Praisehub</span></h1>
+        <p class="lead reveal" style="--delay: 120ms">Modern worship presentation software for lyrics, scriptures, OBS livestreams, and multi-display projection — on Windows and macOS.</p>
 
-        <div class="download-cards" id="download-cards">
+        <div class="download-cards reveal" style="--delay: 180ms" id="download-cards">
           <div class="dl-card skeleton"></div>
           <div class="dl-card skeleton"></div>
         </div>
 
-        <p class="hint" id="os-hint"></p>
+        <p class="hint reveal" style="--delay: 240ms" id="os-hint"></p>
+      </div>
+    </section>
+
+    <section class="showcase" id="showcase">
+      <div class="container">
+        <div class="showcase-row reveal">
+          <div class="showcase-media">
+            <img src="assets/praisehub-desktop-showcase.jpg" alt="Praisehub desktop workspace in a church media booth" loading="lazy" data-parallax-img="24" />
+          </div>
+          <div class="showcase-copy">
+            <span class="eyebrow">Built for the sound booth</span>
+            <h2>Effortless projection from preview to live</h2>
+            <p class="muted">Keep your entire Sunday service in one clean workspace — songs, scriptures, announcements, and looping media backgrounds ready at a click.</p>
+            <ul class="check-list">
+              <li>Dedicated Live projector, Stage Monitor, and Custom Displays</li>
+              <li>Per-song lyrics design tools with fonts, shadows, and video backgrounds</li>
+              <li>Fast Bible lookup with downloadable offline translations</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="showcase-row reverse reveal">
+          <div class="showcase-media">
+            <img src="assets/praisehub-obs-showcase.jpg" alt="Praisehub OBS lower thirds and wireless phone camera setup" loading="lazy" data-parallax-img="24" />
+          </div>
+          <div class="showcase-copy">
+            <span class="eyebrow">Stream-ready out of the box</span>
+            <h2>Native OBS lower thirds &amp; wireless Phone Camera</h2>
+            <p class="muted">Send clean lyric and scripture overlays straight to OBS Studio, and pair any iPhone or Android as a crisp 720p, 1080p, or 4K camera over Wi-Fi or USB.</p>
+            <ul class="check-list">
+              <li>Native OBS Studio plugin &amp; Browser Source with live preview</li>
+              <li>QR-code Phone Camera pairing with landscape &amp; portrait modes</li>
+              <li>Remote Web Control from any phone or tablet on church Wi-Fi</li>
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
 
     <section class="features" id="features">
       <div class="container">
-        <div class="features-head">
+        <div class="features-head reveal">
+          <span class="eyebrow">All capabilities</span>
           <h2>Everything you need for live worship</h2>
-          <p class="muted">Built for church media teams — from song lyrics and scripture projection to OBS livestreams and phone control.</p>
+          <p class="muted">Thoughtfully crafted for church media teams — from lyrics and scripture projection to livestreams and stage monitors.</p>
         </div>
 
         <div class="feature-grid">
-          <article class="feature-card">
+          <article class="feature-card spotlight reveal" style="--delay: 0ms">
             <div class="feature-icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
             </div>
@@ -70,7 +111,7 @@
             <p>Manage your song library, arrange verse/chorus sequences, search lyrics online, sync songs, and style fonts, shadows, spacing, and backgrounds per song.</p>
           </article>
 
-          <article class="feature-card">
+          <article class="feature-card spotlight reveal" style="--delay: 50ms">
             <div class="feature-icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
             </div>
@@ -78,7 +119,7 @@
             <p>Instant verse lookup and live projection across multiple Bible translations, with downloadable offline translations and automatic updates.</p>
           </article>
 
-          <article class="feature-card">
+          <article class="feature-card spotlight reveal" style="--delay: 100ms">
             <div class="feature-icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="14" x="3" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
             </div>
@@ -86,7 +127,7 @@
             <p>Project to main screens, Stage Monitors for your worship team, and Custom Displays with per-output layouts and live output monitor thumbnails.</p>
           </article>
 
-          <article class="feature-card">
+          <article class="feature-card spotlight reveal" style="--delay: 0ms">
             <div class="feature-icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
             </div>
@@ -94,7 +135,7 @@
             <p>Native OBS Studio plugin and Browser Source with customizable lyric and scripture lower thirds, image/video backgrounds, and built-in OBS preview.</p>
           </article>
 
-          <article class="feature-card">
+          <article class="feature-card spotlight reveal" style="--delay: 50ms">
             <div class="feature-icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
             </div>
@@ -102,7 +143,7 @@
             <p>Turn any iPhone or Android into a 720p, 1080p, or 4K camera over Wi-Fi or USB tethering with quick QR pairing and portrait/landscape framing.</p>
           </article>
 
-          <article class="feature-card">
+          <article class="feature-card spotlight reveal" style="--delay: 100ms">
             <div class="feature-icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" x2="12.01" y1="20" y2="20"/></svg>
             </div>
@@ -110,7 +151,7 @@
             <p>Control live slides, songs, scriptures, and media right from a phone or tablet over your local church Wi-Fi.</p>
           </article>
 
-          <article class="feature-card">
+          <article class="feature-card spotlight reveal" style="--delay: 0ms">
             <div class="feature-icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
             </div>
@@ -118,7 +159,7 @@
             <p>Seamless looping video backgrounds, images, native media playback, and PowerPoint (.pptx) presentation import and build playback.</p>
           </article>
 
-          <article class="feature-card">
+          <article class="feature-card spotlight reveal" style="--delay: 50ms">
             <div class="feature-icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8M16 13H8M16 17H8"/></svg>
             </div>
@@ -126,7 +167,7 @@
             <p>Build and save complete service schedules (.ph) with songs, scriptures, media, and rich announcement notes — with smooth Preview-to-Live switching.</p>
           </article>
 
-          <article class="feature-card">
+          <article class="feature-card spotlight reveal" style="--delay: 100ms">
             <div class="feature-icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3M10 2h4"/></svg>
             </div>
@@ -139,7 +180,7 @@
 
     <section class="versions" id="versions">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <h2>All versions</h2>
           <label class="toggle" id="prerelease-toggle" hidden>
             <input type="checkbox" id="show-prereleases" />
