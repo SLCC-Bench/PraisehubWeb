@@ -92,6 +92,7 @@
     if (!CFG.githubRepo) throw new Error("No githubRepo configured");
     const res = await fetch(`https://api.github.com/repos/${CFG.githubRepo}/releases?per_page=100`, {
       headers: { Accept: "application/vnd.github+json" },
+      cache: "no-store",
     });
     if (!res.ok) throw new Error(`GitHub API responded ${res.status}`);
     const data = await res.json();
@@ -122,7 +123,9 @@
   }
 
   async function loadFromManifest() {
-    const res = await fetch(CFG.manifest || "releases.json", { cache: "no-cache" });
+    const manifest = CFG.manifest || "releases.json";
+    const sep = manifest.includes("?") ? "&" : "?";
+    const res = await fetch(`${manifest}${sep}t=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) throw new Error(`Manifest responded ${res.status}`);
     const data = await res.json();
     const releases = (data.releases || []).map((r) => ({ ...r, version: String(r.version || "").replace(/^v/i, "") }));
