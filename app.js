@@ -162,6 +162,38 @@
     }
   }
 
+  function compareVersions(a, b) {
+    const left = String(a || "").match(/\d+/g) || [];
+    const right = String(b || "").match(/\d+/g) || [];
+    const length = Math.max(left.length, right.length);
+    for (let i = 0; i < length; i++) {
+      const difference = Number(left[i] || 0) - Number(right[i] || 0);
+      if (difference) return difference;
+    }
+    return 0;
+  }
+
+  function archiveReleaseNotes(releases) {
+    const archive = CFG.releaseNotesArchive;
+    if (!archive || !archive.fromVersion || !archive.throughVersion) return releases;
+
+    const baseline = releases.find((release) => compareVersions(release.version, archive.throughVersion) === 0);
+    if (!baseline) {
+      // Keep the requested history window visible until its baseline release is available.
+      return releases.filter((release) => compareVersions(release.version, archive.fromVersion) >= 0);
+    }
+
+    const archivedReleases = releases
+      .filter((release) => compareVersions(release.version, archive.fromVersion) >= 0 && compareVersions(release.version, archive.throughVersion) <= 0)
+      .sort((a, b) => compareVersions(a.version, b.version));
+    const combinedNotes = archivedReleases
+      .map((release) => `### v${release.version}\n\n${release.notes || "No release notes."}`)
+      .join("\n\n");
+    const archivedEntry = { ...baseline, notes: combinedNotes };
+    const futureReleases = releases.filter((release) => compareVersions(release.version, archive.throughVersion) > 0);
+    return [...futureReleases, archivedEntry];
+  }
+
   // ---------- rendering ----------
   function renderHero(latest, os) {
     const badge = $("#latest-badge");
@@ -203,7 +235,7 @@
 
   function renderList(releases, latestVersion, showPre) {
     const list = $("#release-list");
-    const visible = releases.filter((r) => showPre || !r.prerelease);
+    const visible = archiveReleaseNotes(releases).filter((r) => showPre || !r.prerelease);
     if (!visible.length) {
       list.innerHTML = '<p class="muted">No releases to show.</p>';
       return;

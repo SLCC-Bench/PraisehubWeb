@@ -15,6 +15,13 @@ window.PRAISEHUB_CONFIG = {
   manifest: "releases.json",
   includePrereleases: true,
 
+  // Combine the initial release history into the v1.52.2 notes entry.
+  // Releases newer than throughVersion continue to appear separately.
+  releaseNotesArchive: {
+    fromVersion: "1.51.1",
+    throughVersion: "1.52.2",
+  },
+
   // Optional fast CDN mirror base URL (e.g. Cloudflare R2: "https://pub-xxxx.r2.dev").
   // When set, download links use "<downloadBaseUrl>/v<version>/<filename>" instead of GitHub Releases.
   downloadBaseUrl: "",
