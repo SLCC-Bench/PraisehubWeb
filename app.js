@@ -186,9 +186,24 @@
     const archivedReleases = releases
       .filter((release) => compareVersions(release.version, archive.fromVersion) >= 0 && compareVersions(release.version, archive.throughVersion) <= 0)
       .sort((a, b) => compareVersions(a.version, b.version));
-    const combinedNotes = archivedReleases
-      .map((release) => `### v${release.version}\n\n${release.notes || "No release notes."}`)
-      .join("\n\n");
+    const combinedLines = [];
+    let hasChangesHeading = false;
+    for (const release of archivedReleases) {
+      for (const line of String(release.notes || "").split(/\r?\n/)) {
+        const heading = line.trim();
+        if (/^#{1,6}\s+\[?v?\d+\.\d+/.test(heading)) continue;
+        if (/^#{1,6}\s+(features?|bug fixes)\s*$/i.test(heading)) {
+          if (!hasChangesHeading) {
+            combinedLines.push("### Changes");
+            hasChangesHeading = true;
+          }
+          continue;
+        }
+        combinedLines.push(line);
+      }
+      combinedLines.push("");
+    }
+    const combinedNotes = combinedLines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
     const archivedEntry = { ...baseline, notes: combinedNotes };
     const futureReleases = releases.filter((release) => compareVersions(release.version, archive.throughVersion) > 0);
     return [...futureReleases, archivedEntry];
