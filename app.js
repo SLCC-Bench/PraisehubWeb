@@ -186,24 +186,37 @@
     const archivedReleases = releases
       .filter((release) => compareVersions(release.version, archive.fromVersion) >= 0 && compareVersions(release.version, archive.throughVersion) <= 0)
       .sort((a, b) => compareVersions(a.version, b.version));
-    const combinedLines = [];
-    let hasChangesHeading = false;
+    const sections = new Map();
+    const unsectionedLines = [];
+    let activeSection = null;
     for (const release of archivedReleases) {
       for (const line of String(release.notes || "").split(/\r?\n/)) {
         const heading = line.trim();
-        if (/^#{1,6}\s+\[?v?\d+\.\d+/.test(heading)) continue;
-        if (/^#{1,6}\s+(features?|bug fixes)\s*$/i.test(heading)) {
-          if (!hasChangesHeading) {
-            combinedLines.push("### Changes");
-            hasChangesHeading = true;
-          }
+        if (/^#{1,6}\s+\[?v?\d+\.\d+/.test(heading)) {
+          activeSection = null;
           continue;
         }
-        combinedLines.push(line);
+        const sectionHeading = heading.match(/^#{1,6}\s+(.+?)\s*#*$/);
+        if (sectionHeading) {
+          const title = sectionHeading[1].trim();
+          activeSection = /^features?$/i.test(title) ? "Features" : /^bug fixes$/i.test(title) ? "Bug Fixes" : title;
+          if (!sections.has(activeSection)) sections.set(activeSection, []);
+          continue;
+        }
+        if (activeSection) sections.get(activeSection).push(line);
+        else if (line.trim()) unsectionedLines.push(line);
       }
-      combinedLines.push("");
     }
-    const combinedNotes = combinedLines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+    const sectionOrder = [
+      ...["Features", "Bug Fixes"].filter((title) => sections.has(title)),
+      ...[...sections.keys()].filter((title) => !["Features", "Bug Fixes"].includes(title)),
+    ];
+    const sectionNotes = sectionOrder.flatMap((title) => {
+      const content = sections.get(title).join("\n").trim();
+      return content ? [`### ${title}\n\n${content}`] : [];
+    });
+    if (unsectionedLines.length) sectionNotes.push(unsectionedLines.join("\n"));
+    const combinedNotes = sectionNotes.join("\n\n").replace(/\n{3,}/g, "\n\n").trim();
     const archivedEntry = { ...baseline, notes: combinedNotes };
     const futureReleases = releases.filter((release) => compareVersions(release.version, archive.throughVersion) > 0);
     return [...futureReleases, archivedEntry];
